@@ -4,9 +4,10 @@ name: VS Code Extension Release
 # publishes npm on v* and jetbrains-release.yml publishes on jetbrains-v*. One
 # surface, one tag prefix - a tag never publishes more than the surface it names.
 #
-# Requires a VSCE_PAT secret (a Marketplace Personal Access Token) on the
-# `vscode-publish` environment. vsce reads the version to publish from
-# packages/vscode/package.json, so bump that, tag vscode-v<version>, and push.
+# Uses Marketplace trusted publishing, so there is no token. The publisher needs a
+# trust policy naming this file and the `vscode-publish` environment. vsce reads the
+# version to publish from packages/vscode/package.json, so bump that, tag
+# vscode-v<version>, and push.
 on:
   push:
     tags:
@@ -19,6 +20,7 @@ jobs:
     environment: vscode-publish
     permissions:
       contents: write # create the GitHub Release for this tag
+      id-token: write # Marketplace trusted publishing
     steps:
       - uses: actions/checkout@v5
         with:
@@ -53,15 +55,13 @@ jobs:
       - run: pnpm --filter asksql-vscode run build
       - name: Publish to VS Code Marketplace
         working-directory: packages/vscode
-        run: npx --yes @vscode/vsce@3.9.2 publish --no-dependencies
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --no-dependencies
 
       # Built from the same commit that was just published, so the attached file is
       # what the Marketplace serves - handy for anyone installing from a .vsix.
       - name: Package the VSIX for the release
         working-directory: packages/vscode
-        run: npx --yes @vscode/vsce@3.9.2 package --no-dependencies -o asksql-vscode.vsix
+        run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies -o asksql-vscode.vsix
 
       - name: Release notes
         id: notes
