@@ -343,7 +343,7 @@ importers:
   packages/mysql:
     devDependencies:
       '@asksql/core':
-        specifier: workspace:>=0.10.0
+        specifier: workspace:>=0.10.1
         version: link:../core
       mysql2:
         specifier: ^3.22.6

@@ -276,9 +276,13 @@ export class MysqlConnector implements Connector {
 /**
  * Attach MySQL's `MAX_EXECUTION_TIME(ms)` optimizer hint to a leading SELECT. The hint must sit
  * immediately after that keyword, so any other statement shape is returned untouched.
+ *
+ * Each comment must match in exactly one way: a line comment through the end of its line, a block
+ * comment through its first terminator. An ambiguous form backtracks exponentially, and this runs
+ * synchronously before any deadline is armed.
  */
 function withMaxExecutionTime(sql: string, maxMs: number): string {
-  const lead = /^(?:\s|--[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)*SELECT\b/i.exec(sql);
+  const lead = /^(?:\s|(?:--|#)[^\n]*(?![^\n])|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/)*SELECT\b/i.exec(sql);
   if (!lead) return sql;
   const end = lead[0].length;
   return `${sql.slice(0, end)} /*+ MAX_EXECUTION_TIME(${maxMs}) */${sql.slice(end)}`;

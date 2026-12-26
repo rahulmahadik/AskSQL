@@ -1,5 +1,12 @@
 # @asksql/core
 
+## 0.10.1
+
+### Patch Changes
+
+- Republished as the anchor for this cut: the npm release tag must match this package's version. No
+  source changed since 0.10.0.
+
 ## 0.10.0
 
 ### Minor Changes
