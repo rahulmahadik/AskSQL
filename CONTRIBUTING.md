@@ -176,15 +176,29 @@ npm audit signatures
 
 | Setting | Value | Why |
 |---|---|---|
-| Environment secret `NPM_TOKEN` | npm **Automation** token | Scoped to this job, not readable by other workflows. |
 | Required reviewers | a maintainer | Approval gate before publish. |
-| Deployment branches and tags | Selected -> tag rule `v*` | Only release tags reach the token. |
+| Deployment branches and tags | Selected -> tag rule `v*` | Only release tags can publish. |
 | Allow administrators to bypass | **unchecked** | Otherwise the approval gate does not apply to admins. |
 | Prevent self-review | **unchecked** | A single maintainer must be able to approve their own release. |
 
 Tag patterns are case-sensitive: `v*` matches `v0.1.2`, `V*` matches nothing. A
 `workflow_dispatch` run must select a **tag** in the ref dropdown; a branch cannot
 reach this environment.
+
+### Trusted publishing
+
+npm and the VS Code Marketplace trust the release workflows directly, so neither needs a stored token.
+Renaming a workflow file or its environment breaks publishing until the matching entry is updated.
+
+**npm** - one trusted publisher per package, allowed to run `npm publish`. npm drops a new entry
+that has not published within two days, so add it just before that package's next release:
+
+```sh
+npm trust github @asksql/<package> --repo rahulmahadik/AskSQL --file release.yml --env npm-publish --allow-publish
+```
+
+**VS Code** - Marketplace > Manage > publisher > Trusted Publishing: owner `rahulmahadik`, repository
+`AskSQL`, workflow `vscode-release.yml`, environment `vscode-publish`.
 
 ### Why the dependency ranges are `workspace:^`
 
