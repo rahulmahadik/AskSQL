@@ -21,7 +21,6 @@ object OracleIntrospector : Introspector {
             connection,
             catalog = null,
             schemaPattern = currentSchema,
-            loadConstraints = batched == null,
             constraintsOf = batched?.let { { it } },
         )
 

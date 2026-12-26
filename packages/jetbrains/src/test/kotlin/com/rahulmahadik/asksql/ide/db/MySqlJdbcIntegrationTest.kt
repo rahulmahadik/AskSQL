@@ -54,6 +54,8 @@ class MySqlJdbcIntegrationTest {
                 // unescaped `_` can match an unrelated sibling table name.
                 st.execute("CREATE TABLE foo_bar (only_in_foo_bar TEXT)")
                 st.execute("CREATE TABLE fooxbar (only_in_fooxbar TEXT)")
+                st.execute("CREATE TABLE shop (id INT PRIMARY KEY)")
+                st.execute("CREATE TABLE sale (id INT PRIMARY KEY, shop_id INT, FOREIGN KEY (shop_id) REFERENCES shop(id))")
 
                 st.execute("CREATE TABLE bit_probe (flag1 BIT(1), flags BIT(8))")
                 st.execute("INSERT INTO bit_probe VALUES (1, b'10100101')")
@@ -86,6 +88,17 @@ class MySqlJdbcIntegrationTest {
         val connection = rawConnection()
         ReadOnlySession.enforce(connection, EngineKind.MYSQL)
         return connection
+    }
+
+    @Test
+    fun `introspection keeps primary keys, foreign keys and indexes`() {
+        openConnection().use { connection ->
+            val sale = Introspectors.forEngine(EngineKind.MYSQL).introspect(connection).tables.first { it.name == "sale" }
+            assertEquals(listOf("id"), sale.primaryKey)
+            assertEquals("shop", sale.foreignKeys.single().refTable)
+            assertEquals(listOf("shop_id"), sale.foreignKeys.single().columns)
+            assertTrue(sale.indexes.any { it.columns == listOf("shop_id") })
+        }
     }
 
     @Test

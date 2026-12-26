@@ -19,7 +19,6 @@ object MySqlIntrospector : Introspector {
             connection,
             catalog = currentSchema,
             schemaPattern = null,
-            loadConstraints = batched == null,
             constraintsOf = batched?.let { { it } },
         )
 
