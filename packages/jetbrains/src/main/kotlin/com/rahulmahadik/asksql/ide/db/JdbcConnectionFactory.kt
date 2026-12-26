@@ -128,8 +128,9 @@ object JdbcConnectionFactory {
                     SslMode.TRUST -> "trust"
                 }
                 // connectTimeout/socketTimeout are in milliseconds for mariadb-java-client, lowered from its 30s default to 10s/15s.
+                // allowLocalInfile=false stops a server from requesting local files.
                 val url = "jdbc:mariadb://$host:${port ?: 3306}/$database" +
-                    "?permitMysqlScheme=true&useReadAheadInput=false&sslMode=$mariadbSslMode&connectTimeout=10000&socketTimeout=15000"
+                    "?permitMysqlScheme=true&useReadAheadInput=false&sslMode=$mariadbSslMode&connectTimeout=10000&socketTimeout=15000&allowLocalInfile=false"
                 descriptor.user?.let { props.setProperty("user", it) }
                 password?.let { props.setProperty("password", it) }
                 props.setProperty("connectionAttributes", "program_name:AskSQL") // visible in performance_schema.session_connect_attrs

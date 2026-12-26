@@ -3,6 +3,18 @@
 All notable changes to the AskSQL JetBrains plugin are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.1] - 2026-12-26
+
+### Fixed
+- Current Claude models answer again. They reject the temperature setting the plugin sent with every
+  question, so each one failed; the question is now re-sent without it. The same applies to Gemini.
+- MySQL and Oracle: primary keys, foreign keys and indexes were missing from the schema since 0.7.0, so
+  the AI had to guess how tables join. They are read again.
+
+### Security
+- MySQL and MariaDB: updated the bundled driver to 3.5.11, which fixes five known vulnerabilities, and
+  turned off its support for sending local files to the server. AskSQL never used it.
+
 ## [0.7.0] - 2026-08-21
 
 ### Fixed

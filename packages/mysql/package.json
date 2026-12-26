@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@asksql/core": "workspace:>=0.10.1",
-    "mysql2": "^3.22.6"
+    "mysql2": "^3.27.0"
   },
   "license": "Apache-2.0",
   "engines": {

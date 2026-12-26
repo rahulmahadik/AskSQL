@@ -49,7 +49,7 @@ dependencies {
     implementation("org.postgresql:postgresql:42.7.13") {
         exclude(group = "org.checkerframework", module = "checker-qual")
     }
-    implementation("org.mariadb.jdbc:mariadb-java-client:3.5.9")
+    implementation("org.mariadb.jdbc:mariadb-java-client:3.5.11")
     implementation("org.xerial:sqlite-jdbc:3.53.2.0")
     // Gson's POM likewise mis-scopes error_prone_annotations (annotation-only, no runtime behavior).
     implementation("com.google.code.gson:gson:2.14.0") {
@@ -269,7 +269,7 @@ tasks {
                 * PostgreSQL JDBC Driver (pgjdbc) 42.7.13: BSD 2-Clause License
                   https://github.com/pgjdbc/pgjdbc
 
-                * MariaDB Connector/J 3.5.9: GNU Lesser General Public License v2.1 (LGPL-2.1)
+                * MariaDB Connector/J 3.5.11: GNU Lesser General Public License v2.1 (LGPL-2.1)
                   https://github.com/mariadb-corporation/mariadb-connector-j
                   (Used for MySQL/MariaDB connectivity in place of MySQL Connector/J, which is
                    GPL-2.0 with the Universal FOSS Exception; the LGPL driver avoids that

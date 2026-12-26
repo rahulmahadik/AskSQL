@@ -1,5 +1,13 @@
 # @asksql/core
 
+## 0.10.2
+
+### Patch Changes
+
+- Newer Claude models reject `temperature` with an error worded differently from OpenAI's, so the re-send
+  without it never happened and every question to them failed. That wording is now recognised. An
+  out-of-range temperature is still reported rather than dropped.
+
 ## 0.10.1
 
 ### Patch Changes
