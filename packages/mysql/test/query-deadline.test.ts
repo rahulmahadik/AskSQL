@@ -52,4 +52,29 @@ describe('query deadline is statement-scoped', () => {
     expect(seen).toContain('SHOW TABLES');
     expect(seen.some((s) => /MAX_EXECUTION_TIME/i.test(s))).toBe(false);
   });
+
+  it('hints past every comment style, including awkward block terminators', async () => {
+    const lead = '/***/ /* a * b **/ # note\n-- SELECT not this\r\n  ';
+    const seen = await run(`${lead}select 1`);
+    expect(seen).toContain(`${lead}select /*+ MAX_EXECUTION_TIME(1234) */ 1`);
+  });
+
+  it('does not hint a nested SELECT when the statement leads with WITH', async () => {
+    const sql = '/*a*/ WITH c AS (/*b*/ SELECT 1) SELECT * FROM c';
+    expect(await run(sql)).toContain(sql);
+  });
+
+  // Counts are sized so an exponential matcher fails in seconds: the match is synchronous, so a
+  // larger one would hang the runner past any test timeout.
+  it.each([
+    ['block', '/*a*/'.repeat(28)],
+    ['hash', `${'#'.repeat(28)}\n`],
+    ['dash', `${'--'.repeat(22)}\n`],
+  ])('scans repeated %s comments without exponential backtracking', async (_kind, lead) => {
+    const sql = `${lead}WITH t AS (SELECT 1 AS a) SELECT a FROM t`;
+    const started = performance.now();
+    const seen = await run(sql);
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(seen).toContain(sql);
+  });
 });

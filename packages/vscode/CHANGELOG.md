@@ -4,6 +4,19 @@ All notable changes to the AskSQL VS Code extension are documented here. The for
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - 2026-12-26
+
+### Security
+- MySQL and MariaDB: a statement opening with many repeated comments could freeze the extension before
+  the query timeout applied. Leading comments are now scanned in linear time.
+
+### Fixed
+- A schema wider than about 50 tables no longer leaves the later tables without column hints, and one
+  very wide table no longer pushes smaller ones out of what the model sees.
+- A result cut short because an oversized LIMIT was lowered is now reported as truncated.
+- Oracle: the JSON-array column hint quotes lower- and mixed-case column names correctly.
+- MongoDB: a collection with more fields than the sampler keeps now says so.
+
 ## [0.8.0] - 2026-08-20
 
 Carries the engine changes the extension bundles, plus its own model picker and settings text.

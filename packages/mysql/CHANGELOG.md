@@ -1,5 +1,18 @@
 # @asksql/mysql
 
+## 0.5.1
+
+### Patch Changes
+
+- Security: a statement opening with many repeated comments could block the Node.js process for seconds
+  or longer, before the query timeout applied. Leading comments are now scanned in linear time. Anyone
+  running client-supplied SQL through the MySQL connector should upgrade.
+
+  A commented `WITH` query no longer has the `MAX_EXECUTION_TIME` hint placed on a nested SELECT; the
+  client-side deadline still covers it.
+
+  Reported by F1Security Team HLML (@HLMLSAMDO).
+
 ## 0.5.0
 
 ### Minor Changes
