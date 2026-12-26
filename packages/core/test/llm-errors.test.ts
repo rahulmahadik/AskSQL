@@ -296,6 +296,25 @@ describe('unsupported-temperature detection (reasoning models behind opaque name
     ).toBe(true);
   });
 
+  it.each([
+    '`temperature` is deprecated for this model.',
+    'temperature: Extra inputs are not permitted',
+    "Unsupported value: 'temperature' does not support 0 with this model. Only the default (1) value is supported.",
+    'temperature: only the default value is accepted for this model',
+    'invalid temperature: only 1 is allowed for this model',
+  ])('recognizes each provider wording: %s', (message) => {
+    expect(isUnsupportedTemperatureError(providerErr({ statusCode: 400, message }))).toBe(true);
+  });
+
+  it.each([
+    'temperature: Input should be less than or equal to 1',
+    'temperature must be between 0 and 2',
+    'temperature: only values between 0 and 2 are valid',
+    'max_tokens is deprecated for this model',
+  ])('leaves an error the user has to fix alone: %s', (message) => {
+    expect(isUnsupportedTemperatureError(providerErr({ statusCode: 400, message }))).toBe(false);
+  });
+
   it('does not fire on unrelated 400s or non-400s', () => {
     expect(
       isUnsupportedTemperatureError(providerErr({ statusCode: 400, message: 'maximum context length exceeded' })),

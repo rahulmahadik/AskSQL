@@ -35,13 +35,16 @@ internal class AnthropicClient(
         const val MAX_TOKENS = 8192
     }
 
-    override suspend fun chat(system: String, userPrompt: String, onToken: TokenListener?): LlmResult {
+    override suspend fun chat(system: String, userPrompt: String, onToken: TokenListener?): LlmResult =
+        LlmClients.withTemperatureFallback { omit -> chatOnce(system, userPrompt, onToken, omitTemperature = omit) }
+
+    private suspend fun chatOnce(system: String, userPrompt: String, onToken: TokenListener?, omitTemperature: Boolean): LlmResult {
         val body = JsonObject().apply {
             addProperty("model", config.model)
             addProperty("system", system)
             addProperty("max_tokens", MAX_TOKENS)
             addProperty("stream", true)
-            addProperty("temperature", LlmClients.TEMPERATURE)
+            if (!omitTemperature) addProperty("temperature", LlmClients.TEMPERATURE)
             add("messages", JsonArray().apply {
                 add(JsonObject().apply { addProperty("role", "user"); addProperty("content", userPrompt) })
             })

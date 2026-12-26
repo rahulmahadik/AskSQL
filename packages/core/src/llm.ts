@@ -101,8 +101,9 @@ function isBillingExhaustion(e: ProviderErrorish, msg: string, status: number | 
   return !(RETRY_HINT_RE.test(hay) || retryAfterMs(e) !== null);
 }
 
+// An out-of-range value must not match: the user has to correct that one.
 const UNSUPPORTED_TEMPERATURE_RE =
-  /(?:unsupported|not support(?:ed)?|does not support)[^.]{0,60}temperature|temperature[^.]{0,60}(?:unsupported|not support(?:ed)?)/iu;
+  /(?:unsupported|not support(?:ed)?|does not support)[^.]{0,60}temperature|temperature[^.]{0,60}(?:unsupported|not support(?:ed)?|deprecated|no longer|not (?:allowed|permitted|accepted)|only (?:(?:the )?default|be set to|\d+(?:\.\d+)? is))/iu;
 
 /** True when a provider rejected the request because the model does not accept `temperature`. */
 export function isUnsupportedTemperatureError(err: unknown): boolean {

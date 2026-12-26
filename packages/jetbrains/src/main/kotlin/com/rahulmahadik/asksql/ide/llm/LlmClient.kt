@@ -86,9 +86,9 @@ object LlmClients {
     /** OpenAI o-series and GPT-5 fix temperature internally and reject it being set. */
     private val REASONING_MODEL_RE = Regex("""(?:^|[/:])(o[1-9](?:$|[-.\d])|gpt-5)""", RegexOption.IGNORE_CASE)
 
-    /** A provider rejecting the request specifically because the model fixes temperature internally. */
+    /** Keep in step with core's UNSUPPORTED_TEMPERATURE_RE. */
     private val UNSUPPORTED_TEMPERATURE_RE = Regex(
-        """(?:unsupported|not support(?:ed)?|does not support)[^.]{0,60}temperature|temperature[^.]{0,60}(?:unsupported|not support(?:ed)?)""",
+        """(?:unsupported|not support(?:ed)?|does not support)[^.]{0,60}temperature|temperature[^.]{0,60}(?:unsupported|not support(?:ed)?|deprecated|no longer|not (?:allowed|permitted|accepted)|only (?:(?:the )?default|be set to|\d+(?:\.\d+)? is))""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -96,6 +96,13 @@ object LlmClients {
         val detail = (e as? com.rahulmahadik.asksql.ide.errors.AskSqlException)?.detail.orEmpty()
         return UNSUPPORTED_TEMPERATURE_RE.containsMatchIn(e.message.orEmpty() + " " + detail)
     }
+
+    internal suspend fun withTemperatureFallback(send: suspend (omitTemperature: Boolean) -> LlmResult): LlmResult =
+        try {
+            send(false)
+        } catch (e: AskSqlException) {
+            if (isUnsupportedTemperatureError(e)) send(true) else throw e
+        }
 
     fun acceptsTemperature(modelId: String?): Boolean {
         if (modelId.isNullOrBlank()) return true

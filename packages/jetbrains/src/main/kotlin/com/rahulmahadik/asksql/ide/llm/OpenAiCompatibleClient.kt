@@ -30,11 +30,7 @@ internal class OpenAiCompatibleClient(
 
     /** One re-send without `temperature` when the provider says it does not take one; core does the same in `callModel`. */
     override suspend fun chat(system: String, userPrompt: String, onToken: TokenListener?): LlmResult =
-        try {
-            chatOnce(system, userPrompt, onToken, omitTemperature = false)
-        } catch (e: AskSqlException) {
-            if (LlmClients.isUnsupportedTemperatureError(e)) chatOnce(system, userPrompt, onToken, omitTemperature = true) else throw e
-        }
+        LlmClients.withTemperatureFallback { omit -> chatOnce(system, userPrompt, onToken, omitTemperature = omit) }
 
     private suspend fun chatOnce(system: String, userPrompt: String, onToken: TokenListener?, omitTemperature: Boolean): LlmResult {
         val body = JsonObject().apply {
