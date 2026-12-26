@@ -4,6 +4,15 @@ All notable changes to the AskSQL VS Code extension are documented here. The for
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.2] - 2026-12-26
+
+### Fixed
+- Claude Opus 5, 5.5 and 5.6 and Claude Haiku 5.5 answer again. They reject the temperature setting sent
+  with every question; the question is now re-sent without it.
+
+### Security
+- Updated the bundled MySQL driver, which fixes a denial of service on compressed connections.
+
 ## [0.8.1] - 2026-12-26
 
 ### Security

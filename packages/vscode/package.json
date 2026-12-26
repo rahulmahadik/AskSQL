@@ -3,7 +3,7 @@
   "private": true,
   "displayName": "AskSQL",
   "description": "AI database chat: ask in plain language, review the query, get answers. Read-only by design, bring your own model.",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "publisher": "RahulMahadik",
   "license": "Apache-2.0",
   "pricing": "Free",
@@ -489,7 +489,7 @@
     "@asksql/postgres": "workspace:*",
     "@asksql/sqlite": "workspace:*",
     "mongodb": "^6.10.0",
-    "mysql2": "^3.22.6",
+    "mysql2": "^3.27.0",
     "oracledb": "^6.5.0",
     "pg": "^8.22.0"
   },

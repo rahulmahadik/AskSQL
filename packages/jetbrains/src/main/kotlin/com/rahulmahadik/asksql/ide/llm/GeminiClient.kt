@@ -32,9 +32,12 @@ internal class GeminiClient(
 
     private fun textPart(text: String) = JsonObject().apply { addProperty("text", text) }
 
-    override suspend fun chat(system: String, userPrompt: String, onToken: TokenListener?): LlmResult {
+    override suspend fun chat(system: String, userPrompt: String, onToken: TokenListener?): LlmResult =
+        LlmClients.withTemperatureFallback { omit -> chatOnce(system, userPrompt, onToken, omitTemperature = omit) }
+
+    private suspend fun chatOnce(system: String, userPrompt: String, onToken: TokenListener?, omitTemperature: Boolean): LlmResult {
         val body = JsonObject().apply {
-            add("generationConfig", JsonObject().apply { addProperty("temperature", LlmClients.TEMPERATURE) })
+            if (!omitTemperature) add("generationConfig", JsonObject().apply { addProperty("temperature", LlmClients.TEMPERATURE) })
             add("systemInstruction", JsonObject().apply { add("parts", JsonArray().apply { add(textPart(system)) }) })
             add("contents", JsonArray().apply {
                 add(JsonObject().apply {

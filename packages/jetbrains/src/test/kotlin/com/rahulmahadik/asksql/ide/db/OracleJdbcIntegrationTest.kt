@@ -74,6 +74,7 @@ class OracleJdbcIntegrationTest {
                         )
                         """.trimIndent(),
                     )
+                    st.execute("CREATE TABLE orders (id NUMBER PRIMARY KEY, customer_id NUMBER REFERENCES customers(id))")
                     st.execute("INSERT INTO customers (name, balance) VALUES ('Ava', 123456789012)")
                     // ORA-01466 guard: a read-only snapshot taken within Oracle's coarse (~3s) SCN-to-time rounding of the CREATE reads as pre-DDL; wait out the window on the DB clock.
                     while (st.executeQuery("SELECT COUNT(*) FROM user_objects WHERE last_ddl_time > SYSDATE - INTERVAL '10' SECOND").use { it.next(); it.getInt(1) } > 0) {
@@ -103,6 +104,10 @@ class OracleJdbcIntegrationTest {
             val catalog = Introspectors.forEngine(EngineKind.ORACLE).introspect(connection)
             val table = catalog.tables.first { it.name.equals("customers", ignoreCase = true) }
             assertEquals(setOf("ID", "NAME", "BALANCE"), table.columns.map { it.name.uppercase() }.toSet())
+            assertEquals(listOf("ID"), table.primaryKey)
+            val orders = catalog.tables.first { it.name.equals("orders", ignoreCase = true) }
+            assertEquals("CUSTOMERS", orders.foreignKeys.single().refTable)
+            assertEquals(listOf("CUSTOMER_ID"), orders.foreignKeys.single().columns)
 
             val result = JdbcExecutor.execute(connection, "SELECT balance FROM customers", maxRows = 10, timeoutMs = 5000, EngineKind.ORACLE)
             assertTrue("expected at least one row back", result.rows.isNotEmpty())
